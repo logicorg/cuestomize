@@ -17,7 +17,7 @@ const (
 	GitImage = "alpine/git:v2.54.1"
 
 	// CuelangVersion is the version of Cuelang
-	CuelangVersion = "v0.17.1"
+	CuelangVersion = "v0.18.0"
 )
 
 const (

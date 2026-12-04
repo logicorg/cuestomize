@@ -11,7 +11,8 @@ import (
 
 	"github.com/go-logr/logr"
 	"github.com/logicorg/cuestomize/pkg/oci"
-	"oras.land/oras-go/v2/registry/remote/auth"
+	"github.com/oras-project/oras-go/v3/registry/remote/auth"
+	"github.com/oras-project/oras-go/v3/registry/remote/credentials"
 )
 
 const (
@@ -84,7 +85,7 @@ func main() {
 
 	client := auth.DefaultClient
 
-	client.Credential = auth.StaticCredential(registry, auth.Credential{
+	client.CredentialFunc = credentials.StaticCredentialFunc(registry, credentials.Credential{
 		Username: username,
 		Password: password,
 	})

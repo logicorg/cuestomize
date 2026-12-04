@@ -6,10 +6,10 @@ import (
 	"fmt"
 
 	"github.com/go-logr/logr"
-	"oras.land/oras-go/v2"
-	"oras.land/oras-go/v2/content/file"
-	"oras.land/oras-go/v2/registry"
-	"oras.land/oras-go/v2/registry/remote"
+	"github.com/oras-project/oras-go/v3"
+	"github.com/oras-project/oras-go/v3/content/file"
+	"github.com/oras-project/oras-go/v3/registry"
+	"github.com/oras-project/oras-go/v3/registry/remote"
 )
 
 // FetchFromOCIRegistry fetches an artifact from an OCI registry and stores it in the specified working directory.
@@ -27,9 +27,9 @@ func FetchFromOCIRegistry(ctx context.Context, client remote.Client, workingDir 
 	}
 
 	if client != nil {
-		repository.Client = client
+		repository.Registry.Client = client
 	}
-	repository.PlainHTTP = plainHTTP
+	repository.Registry.PlainHTTP = plainHTTP
 
 	desc, err := oras.Copy(ctx, repository, ref.Reference, fs, ref.Reference, oras.DefaultCopyOptions)
 	if err != nil {

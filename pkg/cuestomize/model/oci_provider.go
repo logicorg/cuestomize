@@ -10,8 +10,8 @@ import (
 	"github.com/logicorg/cuestomize/api"
 	"github.com/logicorg/cuestomize/internal/pkg/files"
 	"github.com/logicorg/cuestomize/pkg/oci/fetcher"
-	"oras.land/oras-go/v2/registry"
-	"oras.land/oras-go/v2/registry/remote/auth"
+	"github.com/oras-project/oras-go/v3/registry"
+	"github.com/oras-project/oras-go/v3/registry/remote/auth"
 	kyaml "sigs.k8s.io/kustomize/kyaml/yaml"
 )
 

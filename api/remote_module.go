@@ -3,7 +3,7 @@ package api
 import (
 	"fmt"
 
-	"oras.land/oras-go/v2/registry"
+	"github.com/oras-project/oras-go/v3/registry"
 	"sigs.k8s.io/kustomize/api/types"
 )
 

@@ -7,10 +7,11 @@ import (
 	"testing"
 
 	"github.com/logicorg/cuestomize/internal/pkg/testhelpers"
+	"github.com/oras-project/oras-go/v3/registry"
+	"github.com/oras-project/oras-go/v3/registry/remote"
+	"github.com/oras-project/oras-go/v3/registry/remote/auth"
+	"github.com/oras-project/oras-go/v3/registry/remote/credentials"
 	"github.com/stretchr/testify/require"
-	"oras.land/oras-go/v2/registry"
-	"oras.land/oras-go/v2/registry/remote"
-	"oras.land/oras-go/v2/registry/remote/auth"
 )
 
 func Test_FetchFromRegistry(t *testing.T) {
@@ -60,7 +61,7 @@ func Test_FetchFromRegistry(t *testing.T) {
 			tag:          "latest",
 			artifactType: "application/vnd.cuestomize.module.v1+json",
 			client: &auth.Client{
-				Credential: auth.StaticCredential(registryWithAuthHost, auth.Credential{
+				CredentialFunc: credentials.StaticCredentialFunc(registryWithAuthHost, credentials.Credential{
 					Username: username,
 					Password: password,
 				}),
