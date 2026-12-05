@@ -77,7 +77,7 @@ func Test_FetchFromRegistry(t *testing.T) {
 			tempDir := t.TempDir() // Directory to store the fetched artifact
 
 			// push testdata/sample-module to the registry
-			_ = testhelpers.PushDirectoryToOCIRegistryT(t, tc.registryHost+"/"+tc.repo+":"+tc.tag, tc.testdataDir, tc.artifactType, tc.tag, tc.client, tc.plainHTTP)
+			_ = testhelpers.PushDirectoryToOCIRegistryT(t, tc.registryHost+"/"+tc.repo, tc.testdataDir, tc.artifactType, tc.tag, tc.client, tc.plainHTTP)
 
 			ref, err := registry.ParseReference(fmt.Sprintf("%s/%s:%s", tc.registryHost, tc.repo, tc.tag))
 			require.NoError(t, err, "failed to parse OCI reference")

@@ -35,12 +35,12 @@ func main() {
 	plainHTTP := true
 
 	// push to registry with no authentication
-	if _, err := oci.PushDirectoryToOCIRegistry(ctx, registryNoAuthHost+"/sample-module:"+tag, "e2e/testdata/cue", artifactType, tag, nil, plainHTTP); err != nil {
+	if _, err := oci.PushDirectoryToOCIRegistry(ctx, registryNoAuthHost+"/sample-module", "e2e/testdata/cue", artifactType, tag, nil, plainHTTP); err != nil {
 		panic(err)
 	}
 
 	// push to registry with authentication
-	if _, err := oci.PushDirectoryToOCIRegistry(ctx, registryWithAuthHost+"/sample-module:"+tag, "e2e/testdata/cue", artifactType, tag, &auth.Client{
+	if _, err := oci.PushDirectoryToOCIRegistry(ctx, registryWithAuthHost+"/sample-module", "e2e/testdata/cue", artifactType, tag, &auth.Client{
 		CredentialFunc: credentials.StaticCredentialFunc(registryWithAuthHost, credentials.Credential{
 			Username: username,
 			Password: password,

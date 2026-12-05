@@ -95,7 +95,7 @@ func main() {
 		for _, t := range tags {
 			repoWithTag := repoName + ":" + t
 			log.V(4).Info("pushing to OCI registry", "repoWithTag", repoWithTag, "dir", dir)
-			_, err := oci.PushDirectoryToOCIRegistry(ctx, repoWithTag, dir, CueModuleArtifactType, t, client, false)
+			_, err := oci.PushDirectoryToOCIRegistry(ctx, repoName, dir, CueModuleArtifactType, t, client, false)
 			if err != nil {
 				panic(fmt.Errorf("failed to push %s to OCI registry: %w", repoWithTag, err))
 			}
