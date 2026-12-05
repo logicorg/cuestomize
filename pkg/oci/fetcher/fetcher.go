@@ -21,7 +21,7 @@ func FetchFromOCIRegistry(ctx context.Context, client remote.Client, workingDir 
 		return fmt.Errorf("failed to create file store: %w", err)
 	}
 
-	repository, err := remote.NewRepository(ref.Resource().Registry)
+	repository, err := remote.NewRepository(ref.Resource().String())
 	if err != nil {
 		return err
 	}
@@ -31,7 +31,7 @@ func FetchFromOCIRegistry(ctx context.Context, client remote.Client, workingDir 
 	}
 	repository.Registry.PlainHTTP = plainHTTP
 
-	desc, err := oras.Copy(ctx, repository, ref.GetReference(), fs, ref.String(), oras.DefaultCopyOptions)
+	desc, err := oras.Copy(ctx, repository, ref.GetReference(), fs, ref.GetReference(), oras.DefaultCopyOptions)
 	if err != nil {
 		return err
 	}
