@@ -79,7 +79,7 @@ func PushDirectoryToOCIRegistry(ctx context.Context, reference, rootDirectory, a
 	}
 
 	// push the artifact (manifest and all file blobs) to the remote repository
-	pushedDescriptor, err := oras.Copy(ctx, fileStore, tag, repo, reference, oras.DefaultCopyOptions)
+	pushedDescriptor, err := oras.Copy(ctx, fileStore, tag, repo, reference+":"+tag, oras.DefaultCopyOptions)
 	if err != nil {
 		return ocispec.Descriptor{}, fmt.Errorf("failed to push artifact: %w", err)
 	}
