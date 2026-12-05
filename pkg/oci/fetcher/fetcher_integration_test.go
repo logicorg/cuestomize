@@ -7,10 +7,11 @@ import (
 	"testing"
 
 	"github.com/logicorg/cuestomize/internal/pkg/testhelpers"
+	"github.com/oras-project/oras-go/v3/registry/remote"
+	"github.com/oras-project/oras-go/v3/registry/remote/auth"
+	"github.com/oras-project/oras-go/v3/registry/remote/credentials"
+	"github.com/oras-project/oras-go/v3/registry/remote/properties"
 	"github.com/stretchr/testify/require"
-	"oras.land/oras-go/v2/registry"
-	"oras.land/oras-go/v2/registry/remote"
-	"oras.land/oras-go/v2/registry/remote/auth"
 )
 
 func Test_FetchFromRegistry(t *testing.T) {
@@ -60,7 +61,7 @@ func Test_FetchFromRegistry(t *testing.T) {
 			tag:          "latest",
 			artifactType: "application/vnd.cuestomize.module.v1+json",
 			client: &auth.Client{
-				Credential: auth.StaticCredential(registryWithAuthHost, auth.Credential{
+				CredentialFunc: credentials.StaticCredentialFunc(registryWithAuthHost, credentials.Credential{
 					Username: username,
 					Password: password,
 				}),
@@ -76,9 +77,9 @@ func Test_FetchFromRegistry(t *testing.T) {
 			tempDir := t.TempDir() // Directory to store the fetched artifact
 
 			// push testdata/sample-module to the registry
-			_ = testhelpers.PushDirectoryToOCIRegistryT(t, tc.registryHost+"/"+tc.repo+":"+tc.tag, tc.testdataDir, tc.artifactType, tc.tag, tc.client, tc.plainHTTP)
+			_ = testhelpers.PushDirectoryToOCIRegistryT(t, tc.registryHost+"/"+tc.repo, tc.testdataDir, tc.artifactType, tc.tag, tc.client, tc.plainHTTP)
 
-			ref, err := registry.ParseReference(fmt.Sprintf("%s/%s:%s", tc.registryHost, tc.repo, tc.tag))
+			ref, err := properties.NewReference(fmt.Sprintf("%s/%s:%s", tc.registryHost, tc.repo, tc.tag))
 			require.NoError(t, err, "failed to parse OCI reference")
 
 			// Fetch the module from the registry

@@ -8,7 +8,8 @@ import (
 
 	"github.com/logicorg/cuestomize/internal/pkg/testhelpers"
 	"github.com/logicorg/cuestomize/pkg/oci"
-	"oras.land/oras-go/v2/registry/remote/auth"
+	"github.com/oras-project/oras-go/v3/registry/remote/auth"
+	"github.com/oras-project/oras-go/v3/registry/remote/credentials"
 )
 
 // main uploads e2e/testdata/cue module to local registry with and without authentication
@@ -34,13 +35,13 @@ func main() {
 	plainHTTP := true
 
 	// push to registry with no authentication
-	if _, err := oci.PushDirectoryToOCIRegistry(ctx, registryNoAuthHost+"/sample-module:"+tag, "e2e/testdata/cue", artifactType, tag, nil, plainHTTP); err != nil {
+	if _, err := oci.PushDirectoryToOCIRegistry(ctx, registryNoAuthHost+"/sample-module", "e2e/testdata/cue", artifactType, tag, nil, plainHTTP); err != nil {
 		panic(err)
 	}
 
 	// push to registry with authentication
-	if _, err := oci.PushDirectoryToOCIRegistry(ctx, registryWithAuthHost+"/sample-module:"+tag, "e2e/testdata/cue", artifactType, tag, &auth.Client{
-		Credential: auth.StaticCredential(registryWithAuthHost, auth.Credential{
+	if _, err := oci.PushDirectoryToOCIRegistry(ctx, registryWithAuthHost+"/sample-module", "e2e/testdata/cue", artifactType, tag, &auth.Client{
+		CredentialFunc: credentials.StaticCredentialFunc(registryWithAuthHost, credentials.Credential{
 			Username: username,
 			Password: password,
 		}),

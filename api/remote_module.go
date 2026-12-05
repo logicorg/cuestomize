@@ -3,7 +3,7 @@ package api
 import (
 	"fmt"
 
-	"oras.land/oras-go/v2/registry"
+	"github.com/oras-project/oras-go/v3/registry/remote/properties"
 	"sigs.k8s.io/kustomize/api/types"
 )
 
@@ -31,13 +31,13 @@ type RemoteModule struct {
 	PlainHTTP bool            `yaml:"plainHTTP,omitempty" json:"plainHTTP,omitempty"`
 }
 
-func (r *RemoteModule) ParseReference() (registry.Reference, error) {
+func (r *RemoteModule) ParseReference() (properties.Reference, error) {
 	if r.Ref != "" {
-		return registry.ParseReference(r.Ref)
+		return properties.NewReference(r.Ref)
 	}
 	referenceStr := fmt.Sprintf("%s/%s", r.Registry, r.Repo)
 	if r.Tag != "" {
 		referenceStr = fmt.Sprintf("%s:%s", referenceStr, r.Tag)
 	}
-	return registry.ParseReference(referenceStr)
+	return properties.NewReference(referenceStr)
 }

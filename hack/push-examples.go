@@ -11,7 +11,8 @@ import (
 
 	"github.com/go-logr/logr"
 	"github.com/logicorg/cuestomize/pkg/oci"
-	"oras.land/oras-go/v2/registry/remote/auth"
+	"github.com/oras-project/oras-go/v3/registry/remote/auth"
+	"github.com/oras-project/oras-go/v3/registry/remote/credentials"
 )
 
 const (
@@ -84,7 +85,7 @@ func main() {
 
 	client := auth.DefaultClient
 
-	client.Credential = auth.StaticCredential(registry, auth.Credential{
+	client.CredentialFunc = credentials.StaticCredentialFunc(registry, credentials.Credential{
 		Username: username,
 		Password: password,
 	})
@@ -94,7 +95,7 @@ func main() {
 		for _, t := range tags {
 			repoWithTag := repoName + ":" + t
 			log.V(4).Info("pushing to OCI registry", "repoWithTag", repoWithTag, "dir", dir)
-			_, err := oci.PushDirectoryToOCIRegistry(ctx, repoWithTag, dir, CueModuleArtifactType, t, client, false)
+			_, err := oci.PushDirectoryToOCIRegistry(ctx, repoName, dir, CueModuleArtifactType, t, client, false)
 			if err != nil {
 				panic(fmt.Errorf("failed to push %s to OCI registry: %w", repoWithTag, err))
 			}

@@ -10,9 +10,9 @@ import (
 	"path/filepath"
 
 	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
-	"oras.land/oras-go/v2"
-	"oras.land/oras-go/v2/content/file"
-	"oras.land/oras-go/v2/registry/remote"
+	"github.com/oras-project/oras-go/v3"
+	"github.com/oras-project/oras-go/v3/content/file"
+	"github.com/oras-project/oras-go/v3/registry/remote"
 )
 
 // PushDirectoryToOCIRegistry walks a local directory, packs its contents into an
@@ -23,9 +23,9 @@ func PushDirectoryToOCIRegistry(ctx context.Context, reference, rootDirectory, a
 		return ocispec.Descriptor{}, fmt.Errorf("failed to create repository: %w", err)
 	}
 	if client != nil {
-		repo.Client = client
+		repo.Registry.Client = client
 	}
-	repo.PlainHTTP = plainHTTP
+	repo.Registry.PlainHTTP = plainHTTP
 
 	// creates an in-memory store
 	fileStore, err := file.New("")
@@ -79,7 +79,7 @@ func PushDirectoryToOCIRegistry(ctx context.Context, reference, rootDirectory, a
 	}
 
 	// push the artifact (manifest and all file blobs) to the remote repository
-	pushedDescriptor, err := oras.Copy(ctx, fileStore, tag, repo, reference, oras.DefaultCopyOptions)
+	pushedDescriptor, err := oras.Copy(ctx, fileStore, tag, repo, reference+":"+tag, oras.DefaultCopyOptions)
 	if err != nil {
 		return ocispec.Descriptor{}, fmt.Errorf("failed to push artifact: %w", err)
 	}

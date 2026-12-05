@@ -6,8 +6,9 @@ package registryauth
 import (
 	"os"
 
+	"github.com/oras-project/oras-go/v3/registry/remote/auth"
+	"github.com/oras-project/oras-go/v3/registry/remote/credentials"
 	corev1 "k8s.io/api/core/v1"
-	"oras.land/oras-go/v2/registry/remote/auth"
 )
 
 const (
@@ -31,19 +32,19 @@ func ConfigureClient(registry string, authSecret *corev1.Secret) (*auth.Client, 
 
 	client := auth.DefaultClient
 	if creds != nil {
-		client.Credential = auth.StaticCredential(registry, *creds)
+		client.CredentialFunc = credentials.StaticCredentialFunc(registry, *creds)
 	}
 	return client, nil
 }
 
 // configureAuth configures authentication based on the provided authSecret or environment variables.
 // If no authentication is found, it returns nil, nil (no error).
-func configureAuth(authSecret *corev1.Secret) (*auth.Credential, error) {
+func configureAuth(authSecret *corev1.Secret) (*credentials.Credential, error) {
 	if authSecret == nil {
 		return getAuthFromEnv(), nil
 	}
 
-	creds := &auth.Credential{}
+	creds := &credentials.Credential{}
 
 	for k, v := range authSecret.Data {
 		switch k {
@@ -61,7 +62,7 @@ func configureAuth(authSecret *corev1.Secret) (*auth.Credential, error) {
 	return creds, nil
 }
 
-func getAuthFromEnv() *auth.Credential {
+func getAuthFromEnv() *credentials.Credential {
 	username := os.Getenv(UsernameEnvVar)
 	password := os.Getenv(PasswordEnvVar)
 	accessToken := os.Getenv(AccessTokenEnvVar)
@@ -71,7 +72,7 @@ func getAuthFromEnv() *auth.Credential {
 		return nil
 	}
 
-	return &auth.Credential{
+	return &credentials.Credential{
 		Username:     os.Getenv(UsernameEnvVar),
 		Password:     os.Getenv(PasswordEnvVar),
 		AccessToken:  os.Getenv(AccessTokenEnvVar),
