@@ -21,7 +21,7 @@ func FetchFromOCIRegistry(ctx context.Context, client remote.Client, workingDir 
 		return fmt.Errorf("failed to create file store: %w", err)
 	}
 
-	repository, err := remote.NewRepository(ref.String())
+	repository, err := remote.NewRepository(ref.Resource().Registry)
 	if err != nil {
 		return err
 	}
