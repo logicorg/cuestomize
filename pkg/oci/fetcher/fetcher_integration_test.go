@@ -7,10 +7,10 @@ import (
 	"testing"
 
 	"github.com/logicorg/cuestomize/internal/pkg/testhelpers"
-	"github.com/oras-project/oras-go/v3/registry"
 	"github.com/oras-project/oras-go/v3/registry/remote"
 	"github.com/oras-project/oras-go/v3/registry/remote/auth"
 	"github.com/oras-project/oras-go/v3/registry/remote/credentials"
+	"github.com/oras-project/oras-go/v3/registry/remote/properties"
 	"github.com/stretchr/testify/require"
 )
 
@@ -79,7 +79,7 @@ func Test_FetchFromRegistry(t *testing.T) {
 			// push testdata/sample-module to the registry
 			_ = testhelpers.PushDirectoryToOCIRegistryT(t, tc.registryHost+"/"+tc.repo, tc.testdataDir, tc.artifactType, tc.tag, tc.client, tc.plainHTTP)
 
-			ref, err := registry.ParseReference(fmt.Sprintf("%s/%s:%s", tc.registryHost, tc.repo, tc.tag))
+			ref, err := properties.NewReference(fmt.Sprintf("%s/%s:%s", tc.registryHost, tc.repo, tc.tag))
 			require.NoError(t, err, "failed to parse OCI reference")
 
 			// Fetch the module from the registry

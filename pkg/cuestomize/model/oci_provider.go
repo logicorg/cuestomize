@@ -10,8 +10,8 @@ import (
 	"github.com/logicorg/cuestomize/api"
 	"github.com/logicorg/cuestomize/internal/pkg/files"
 	"github.com/logicorg/cuestomize/pkg/oci/fetcher"
-	"github.com/oras-project/oras-go/v3/registry"
 	"github.com/oras-project/oras-go/v3/registry/remote/auth"
+	"github.com/oras-project/oras-go/v3/registry/remote/properties"
 	kyaml "sigs.k8s.io/kustomize/kyaml/yaml"
 )
 
@@ -22,7 +22,7 @@ type postFetchFunc = func(ctx context.Context, p *OCIModelProvider) error
 
 // ociModelProviderOptions holds configuration options for OCIModelProvider.
 type ociModelProviderOptions struct {
-	Reference     registry.Reference
+	Reference     properties.Reference
 	PlainHTTP     bool
 	Client        *auth.Client
 	WorkingDir    string
@@ -37,7 +37,7 @@ func WithRemoteParts(reg, repo, tag string) OCIOption {
 	if tag != "" {
 		reference = fmt.Sprintf("%s:%s", reference, tag)
 	}
-	ref, err := registry.ParseReference(reference)
+	ref, err := properties.NewReference(reference)
 	if err != nil {
 		panic(fmt.Sprintf("invalid reference: %v", err))
 	}
@@ -46,7 +46,7 @@ func WithRemoteParts(reg, repo, tag string) OCIOption {
 	}
 }
 
-func WithRemote(ref registry.Reference) OCIOption {
+func WithRemote(ref properties.Reference) OCIOption {
 	return func(opts *ociModelProviderOptions) {
 		opts.Reference = ref
 	}
@@ -122,7 +122,7 @@ func WithUnpackArchivePostFetch() OCIOption {
 
 // OCIModelProvider is a model provider that fetches the CUE model from an OCI registry.
 type OCIModelProvider struct {
-	reference     registry.Reference
+	reference     properties.Reference
 	plainHTTP     bool
 	workingDir    string
 	client        *auth.Client
@@ -188,7 +188,7 @@ func (p *OCIModelProvider) Path() string {
 // Get fetches the CUE model from the OCI registry and stores it in the working directory.
 func (p *OCIModelProvider) Get(ctx context.Context) error {
 	log := logr.FromContextOrDiscard(ctx).V(4).WithValues(
-		"registry", p.reference.Registry, "repo", p.reference.Repository, "tag", p.reference.Reference, "workingDir", p.workingDir,
+		"registry", p.reference.Registry, "repo", p.reference.Repository, "tag", p.reference.GetReference(), "workingDir", p.workingDir,
 	)
 
 	log.Info("fetching from OCI registry", "plainHTTP", p.plainHTTP)

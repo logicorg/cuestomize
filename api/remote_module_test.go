@@ -110,7 +110,7 @@ func TestRemoteModule_GetReference(t *testing.T) {
 			} else {
 				assert.Equal(t, tt.wantRegistry, ref.Registry)
 				assert.Equal(t, tt.wantRepo, ref.Repository)
-				assert.Equal(t, tt.wantRef, ref.Reference)
+				assert.Equal(t, tt.wantRef, ref.GetReference())
 			}
 		})
 	}
@@ -129,7 +129,7 @@ func TestRemoteModule_BackwardsCompatibility(t *testing.T) {
 
 		assert.Equal(t, "ghcr.io", ref.Registry)
 		assert.Equal(t, "logicorg/module", ref.Repository)
-		assert.Equal(t, "v1.0.0", ref.Reference)
+		assert.Equal(t, "v1.0.0", ref.GetReference())
 	})
 
 	t.Run("ref takes precedence over deprecated fields", func(t *testing.T) {
@@ -145,6 +145,6 @@ func TestRemoteModule_BackwardsCompatibility(t *testing.T) {
 
 		assert.Equal(t, "new-registry.io", ref.Registry)
 		assert.Equal(t, "new-repo", ref.Repository)
-		assert.Equal(t, "v2.0.0", ref.Reference)
+		assert.Equal(t, "v2.0.0", ref.GetReference())
 	})
 }

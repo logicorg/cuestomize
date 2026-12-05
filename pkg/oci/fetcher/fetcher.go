@@ -8,12 +8,12 @@ import (
 	"github.com/go-logr/logr"
 	"github.com/oras-project/oras-go/v3"
 	"github.com/oras-project/oras-go/v3/content/file"
-	"github.com/oras-project/oras-go/v3/registry"
 	"github.com/oras-project/oras-go/v3/registry/remote"
+	"github.com/oras-project/oras-go/v3/registry/remote/properties"
 )
 
 // FetchFromOCIRegistry fetches an artifact from an OCI registry and stores it in the specified working directory.
-func FetchFromOCIRegistry(ctx context.Context, client remote.Client, workingDir string, ref registry.Reference, plainHTTP bool) error {
+func FetchFromOCIRegistry(ctx context.Context, client remote.Client, workingDir string, ref properties.Reference, plainHTTP bool) error {
 	log := logr.FromContextOrDiscard(ctx).V(4)
 
 	fs, err := file.New(workingDir)
@@ -31,7 +31,7 @@ func FetchFromOCIRegistry(ctx context.Context, client remote.Client, workingDir 
 	}
 	repository.Registry.PlainHTTP = plainHTTP
 
-	desc, err := oras.Copy(ctx, repository, ref.Reference, fs, ref.Reference, oras.DefaultCopyOptions)
+	desc, err := oras.Copy(ctx, repository, ref.GetReference(), fs, ref.GetReference(), oras.DefaultCopyOptions)
 	if err != nil {
 		return err
 	}
@@ -39,7 +39,7 @@ func FetchFromOCIRegistry(ctx context.Context, client remote.Client, workingDir 
 	log.Info("fetched artifact from OCI registry",
 		"reg", ref.Registry,
 		"repo", ref.Repository,
-		"tag", ref.Reference,
+		"tag", ref.GetReference(),
 		"workingDir", workingDir,
 		"digest", desc.Digest.String(),
 		"mediaType", desc.MediaType,
