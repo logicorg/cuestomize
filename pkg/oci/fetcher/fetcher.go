@@ -31,7 +31,7 @@ func FetchFromOCIRegistry(ctx context.Context, client remote.Client, workingDir 
 	}
 	repository.Registry.PlainHTTP = plainHTTP
 
-	desc, err := oras.Copy(ctx, repository, ref.GetReference(), fs, ref.GetReference(), oras.DefaultCopyOptions)
+	desc, err := oras.Copy(ctx, repository, ref.GetReference(), fs, ref.String(), oras.DefaultCopyOptions)
 	if err != nil {
 		return err
 	}
