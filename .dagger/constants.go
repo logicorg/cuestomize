@@ -14,7 +14,7 @@ const (
 	// GolangciLintImage is the GolangCI-Lint image used by default
 	GolangciLintImage = "golangci/golangci-lint:v2.15.0-alpine@sha256:2ba875b990f1d8501ad4ec19be1ea0701e316ec3a4b764f7b129f62f01318bbf"
 	// GitImage is the image used for Git operations in Dagger
-	GitImage = "alpine/git:v2.54.1"
+	GitImage = "alpine/git:v2.56.1"
 
 	// CuelangVersion is the version of Cuelang
 	CuelangVersion = "v0.18.0"
