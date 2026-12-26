@@ -72,6 +72,44 @@ func TestCuestomize_PruneDoesNotModifyItems(t *testing.T) {
 			},
 		},
 		{
+			name:      "validator mode fails on invalid includes",
+			modelPath: "../../testdata/function/cue-modules/prune-nulls-model",
+			config: &api.KRMInput{
+				TypeMeta:   metav1.TypeMeta{APIVersion: "cuestomize.dev/v1alpha1", Kind: "Cuestomization"},
+				ObjectMeta: metav1.ObjectMeta{Name: "prune-nulls", Annotations: map[string]string{ValidatorAnnotationKey: "true"}},
+				Input:      map[string]interface{}{},
+				Includes:   pruneNullsIncludes,
+			},
+			shouldFail: true,
+		},
+		{
+			name:      "validator warn-only mode returns items on validation failure",
+			modelPath: "../../testdata/function/cue-modules/prune-nulls-model",
+			config: &api.KRMInput{
+				TypeMeta: metav1.TypeMeta{APIVersion: "cuestomize.dev/v1alpha1", Kind: "Cuestomization"},
+				ObjectMeta: metav1.ObjectMeta{
+					Name: "prune-nulls",
+					Annotations: map[string]string{
+						ValidatorAnnotationKey:          "true",
+						ValidatorWarnOnlyAnnotationKey: "true",
+					},
+				},
+				Input:    map[string]interface{}{},
+				Includes: pruneNullsIncludes,
+			},
+		},
+		{
+			name:      "warn-only annotation has no effect outside validator mode",
+			modelPath: "../../testdata/function/cue-modules/prune-nulls-model",
+			config: &api.KRMInput{
+				TypeMeta:   metav1.TypeMeta{APIVersion: "cuestomize.dev/v1alpha1", Kind: "Cuestomization"},
+				ObjectMeta: metav1.ObjectMeta{Name: "prune-nulls", Annotations: map[string]string{ValidatorWarnOnlyAnnotationKey: "true"}},
+				Input:      map[string]interface{}{},
+				Includes:   pruneNullsIncludes,
+			},
+			shouldFail: true,
+		},
+		{
 			name:      "prune nulls in validator mode",
 			modelPath: "../../testdata/function/cue-modules/prune-nulls-model-replicas",
 			config: &api.KRMInput{

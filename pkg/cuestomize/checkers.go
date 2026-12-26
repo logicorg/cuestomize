@@ -12,6 +12,10 @@ const (
 	// ValidatorAnnotationKey is the annotation key that marks a CUE function as a validator.
 	ValidatorAnnotationKey = "config.cuestomize.io/validator"
 
+	// ValidatorWarnOnlyAnnotationKey is the annotation key that makes validator mode log
+	// validation errors as warnings instead of failing the function.
+	ValidatorWarnOnlyAnnotationKey = "config.cuestomize.io/validator-warn-only"
+
 	// PruneLabelsAnnotationKey is the annotation key to control null labels pruning
 	PruneLabelsAnnotationKey = "config.cuestomize.io/prune-null-labels"
 	// PruneAnnotationsAnnotationKey is the annotation key to control null annotations pruning
@@ -38,6 +42,14 @@ func CheckInstances(ctx context.Context, instances []*build.Instance) error {
 func ShouldActAsValidator(config *api.KRMInput) bool {
 	return config.Annotations != nil &&
 		config.Annotations[ValidatorAnnotationKey] == trueStr
+}
+
+// ShouldWarnOnlyOnValidationFailure checks if the KRMInput configuration has the
+// validator warn-only annotation set. When true, validator mode logs validation errors
+// as warnings and returns successfully instead of failing.
+func ShouldWarnOnlyOnValidationFailure(config *api.KRMInput) bool {
+	return config.Annotations != nil &&
+		config.Annotations[ValidatorWarnOnlyAnnotationKey] == trueStr
 }
 
 func ShouldPruneLabels(config *api.KRMInput) bool {
