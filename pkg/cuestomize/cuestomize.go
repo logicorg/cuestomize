@@ -75,10 +75,26 @@ func Cuestomize(ctx context.Context, items []*kyaml.RNode, config *api.KRMInput,
 	if err != nil {
 		return nil, fmt.Errorf("failed to fill metadata in CUE schema: %w", err)
 	}
+	validatorMode := ShouldActAsValidator(config)
+	warnOnly := validatorMode && ShouldWarnOnlyOnValidationFailure(config)
+
+	// the input is part of the function configuration: if it does not unify with the model,
+	// the function is misconfigured, so this fails even in warn-only mode
 	unified = unified.FillPath(cue.ParsePath(InputFillPath), configValue)
+	if unified.Err() != nil {
+		return nil, detailer.ErrorWithDetails(unified.Err(), "failed to unify CUE model with input from KRM function")
+	}
+
+	// the includes are the resources being validated: in warn-only mode, includes failing
+	// to unify with the model are logged as warnings and the function returns successfully
 	unified = unified.FillPath(cue.ParsePath(IncludesFillPath), includesValue)
 	if unified.Err() != nil {
-		return nil, detailer.ErrorWithDetails(unified.Err(), "failed to unify CUE model with inputs from KRM function")
+		err := detailer.ErrorWithDetails(unified.Err(), "failed to unify CUE model with includes from KRM function")
+		if warnOnly {
+			log.Info("validation failed, but warn-only mode is enabled: returning items without error", "error", err)
+			return items, nil
+		}
+		return nil, err
 	}
 
 	// assert that the unified instance values are all concrete (no string, regexes, etc.)
@@ -87,7 +103,7 @@ func Cuestomize(ctx context.Context, items []*kyaml.RNode, config *api.KRMInput,
 		return nil, detailer.ErrorWithDetails(err, "failed to validate unified CUE instance")
 	}
 
-	if ShouldActAsValidator(config) {
+	if validatorMode {
 		log.V(4).Info("cuestomize is acting in validator mode.")
 		return items, nil // if the function is a validator, return the original items without processing
 	}

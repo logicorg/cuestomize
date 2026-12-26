@@ -38,6 +38,20 @@ remoteModule:
   ref: github.com/logicorg/cuestomize/cuemodules/cuestomize-examples-validation:latest
 ```
 
+## Warn-only validation
+
+By default, when validation fails in validator mode, the function returns an error and the kustomize build fails.
+
+If you prefer validation problems to be reported without blocking the build, add the following annotation to your KRM function configuration:
+
+```yaml
+config.cuestomize.io/validator-warn-only: "true"
+```
+
+In this _warn-only_ mode, validation failures of the `includes` against the CUE module are logged as warnings and the function returns the input resources successfully. The annotation only takes effect when validator mode is enabled.
+
+Note that warn-only mode only downgrades includes validation failures: an `input` that does not unify with the model, or a model that does not evaluate to concrete values, still cause the function to fail, as those indicate a misconfiguration rather than a policy violation.
+
 ## Validator CUE Module
 
 A CUE module that can be used for validator mode does not require to have an `outputs` field, although it may still have it defined (it will be ignored).

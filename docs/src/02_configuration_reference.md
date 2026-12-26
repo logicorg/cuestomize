@@ -27,6 +27,7 @@ All these options are documented below.
 | -------------------------------- | ---------------------------------------------------------------------------------- |
 | `config.kubernetes.io/function`  | Contains the KRM function configuration.                                           |
 | `config.cuestomize.io/validator` | If set to `"true"`, tells the function to use the CUE module for _validation_ only |
+| `config.cuestomize.io/validator-warn-only` | If set to `"true"` (in validator mode), logs validation errors as warnings and returns successfully instead of failing |
 | `config.cuestomize.io/prune-nulls` | If set to `"true"`, removes all fields explicitly set to `null` from the includes before passing them to CUE |
 
 ##### Annotation – `config.kubernetes.io/function`
@@ -67,6 +68,14 @@ Setting `config.cuestomize.io/validator: "true"` in the configuration annotation
 This is useful if you want to validate a set of manifests with some CUE constraints, e.g. ensuring that all Deployments use a particular `securityContext`, or that resources in certain namespaces has a particular label, etc.
 
 When used in validator mode, CUE will be used to validate, instead of to generate, and the behaviour you can expect is the same as running [`cue eval` command](https://cuelang.org/docs/reference/command/cue-help-eval/).
+
+##### Annotation – `config.cuestomize.io/validator-warn-only`
+
+Setting `config.cuestomize.io/validator-warn-only: "true"` in the configuration annotations (together with `config.cuestomize.io/validator: "true"`) makes validator mode _warn-only_: if validation of the includes against the CUE module fails, the error is logged as a warning and the function returns the input resources successfully, instead of failing.
+
+This is useful when you want validation to surface problems in the logs without blocking the kustomize build.
+
+Warn-only mode only downgrades validation failures of the `includes` (the resources being validated). Errors that indicate a misconfiguration of the function itself still fail, even in warn-only mode: an `input` that does not unify with the CUE model, and non-concrete values in the unified model. The annotation has no effect when validator mode is not enabled.
 
 ##### Annotation – `config.cuestomize.io/prune-nulls`
 
