@@ -48,7 +48,9 @@ If you prefer validation problems to be reported without blocking the build, add
 config.cuestomize.io/validator-warn-only: "true"
 ```
 
-In this _warn-only_ mode, validation errors are logged as warnings and the function returns the input resources successfully. The annotation only takes effect when validator mode is enabled.
+In this _warn-only_ mode, validation failures of the `includes` against the CUE module are logged as warnings and the function returns the input resources successfully. The annotation only takes effect when validator mode is enabled.
+
+Note that warn-only mode only downgrades includes validation failures: an `input` that does not unify with the model, or a model that does not evaluate to concrete values, still cause the function to fail, as those indicate a misconfiguration rather than a policy violation.
 
 ## Validator CUE Module
 

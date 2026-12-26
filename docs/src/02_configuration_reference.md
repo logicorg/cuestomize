@@ -73,7 +73,9 @@ When used in validator mode, CUE will be used to validate, instead of to generat
 
 Setting `config.cuestomize.io/validator-warn-only: "true"` in the configuration annotations (together with `config.cuestomize.io/validator: "true"`) makes validator mode _warn-only_: if validation of the includes against the CUE module fails, the error is logged as a warning and the function returns the input resources successfully, instead of failing.
 
-This is useful when you want validation to surface problems in the logs without blocking the kustomize build. The annotation has no effect when validator mode is not enabled.
+This is useful when you want validation to surface problems in the logs without blocking the kustomize build.
+
+Warn-only mode only downgrades validation failures of the `includes` (the resources being validated). Errors that indicate a misconfiguration of the function itself still fail, even in warn-only mode: an `input` that does not unify with the CUE model, and non-concrete values in the unified model. The annotation has no effect when validator mode is not enabled.
 
 ##### Annotation – `config.cuestomize.io/prune-nulls`
 

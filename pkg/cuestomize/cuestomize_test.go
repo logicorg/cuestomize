@@ -99,6 +99,27 @@ func TestCuestomize_PruneDoesNotModifyItems(t *testing.T) {
 			},
 		},
 		{
+			name:      "validator warn-only mode still fails on invalid input",
+			modelPath: "../../testdata/function/cue-modules/deployment-model",
+			config: &api.KRMInput{
+				TypeMeta: metav1.TypeMeta{APIVersion: "cuestomize.dev/v1alpha1", Kind: "Cuestomization"},
+				ObjectMeta: metav1.ObjectMeta{
+					Name: "invalid-input",
+					Annotations: map[string]string{
+						ValidatorAnnotationKey:          "true",
+						ValidatorWarnOnlyAnnotationKey: "true",
+					},
+				},
+				Input: map[string]interface{}{
+					"deploymentName": "not a valid name!",
+					"namespace":      "app",
+					"image":          "nginx:latest",
+				},
+				Includes: pruneNullsIncludes,
+			},
+			shouldFail: true,
+		},
+		{
 			name:      "warn-only annotation has no effect outside validator mode",
 			modelPath: "../../testdata/function/cue-modules/prune-nulls-model",
 			config: &api.KRMInput{
